@@ -225,14 +225,16 @@ export class MemcacheConnection extends MemcacheParser {
   receiveResult(pending: ParserPendingData): void {
     if (this.isReady()) {
       const retrieve = this.peekCommand();
-      try {
-        retrieve.results[pending.cmdTokens[1]] = {
-          tokens: pending.cmdTokens,
-          casUniq: pending.cmdTokens[4],
-          value: this.client?._unpackValue(pending as unknown as PackedData),
-        };
-      } catch (err) {
-        retrieve.error = err as Error;
+      if (retrieve) {
+        try {
+          retrieve.results[pending.cmdTokens[1]] = {
+            tokens: pending.cmdTokens,
+            casUniq: pending.cmdTokens[4],
+            value: this.client?._unpackValue(pending as unknown as PackedData),
+          };
+        } catch (err) {
+          retrieve.error = err as Error;
+        }
       }
     }
     delete pending.data;
