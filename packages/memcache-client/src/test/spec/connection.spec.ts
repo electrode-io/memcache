@@ -119,4 +119,16 @@ describe.only("MemcacheConnection", function () {
     );
     x._shutdown("test");
   });
+
+  it("receiveResult should not crash when peekCommand returns undefined", () => {
+    const x = new MemcacheConnection({ socketID: 1 } as unknown as MemcacheClient);
+    x._status = Status.READY;
+    x.peekCommand = () => undefined as any;
+    expect(() => {
+      x.receiveResult({
+        cmdTokens: ["VALUE", "testkey", "0", "5"],
+        key: "testkey",
+      });
+    }).not.toThrow();
+  });
 });
